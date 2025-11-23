@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Secure Protocol From Ali</title>
+    <style>
+        /* CSS for Styling */
+        body {
+            font-family: 'Times New Roman', serif; 
+            background: linear-gradient(135deg, #36454F 0%, #708090 100%); 
+            color: white; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden; 
+            text-align: center;
+        }
+
+        /* --- HEARTBEAT LOCK SCREEN (The dramatic start) --- */
+        #lock-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.95); /* Nearly black for drama */
+            z-index: 10;
+            transition: opacity 2s ease-in-out;
+        }
+        
+        #lock-message {
+            color: #d87093;
+            font-size: 1.6em;
+            margin-bottom: 30px;
+            font-weight: 300;
+            text-shadow: 0 0 5px #d87093; /* Subtle glow */
+        }
+
+        #unlock-button {
+            background-color: #d87093; 
+            color: black;
+            border: 3px solid white;
+            padding: 18px 35px;
+            font-size: 1.8em;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 0 15px #d87093; 
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+        
+        #unlock-button:hover {
+            background-color: #ffb6c1;
+            transform: scale(1.05);
+        }
+
+        /* --- MESSAGE CONTAINER & DYNAMIC TYPING --- */
+        .container {
+            max-width: 800px;
+            width: 90%;
+            padding: 20px;
+            opacity: 0; 
+            transition: opacity 2s ease-in-out;
+            text-align: left; 
+        }
+        
+        .container.revealed {
+            opacity: 1;
+        }
+
+        .message-block {
+            min-height: 2em; 
+            margin: 40px 0;
+            font-size: 1.6em;
+            line-height: 1.5;
+            overflow: hidden; 
+            border-right: .15em solid white; /* Blinking cursor */
+            width: 0;
+            color: #fff;
+            padding-right: 5px; 
+        }
+        
+        /* Specific Styles */
+        h1 {
+            color: #d87093; 
+            font-size: 3.5em;
+            margin-bottom: 50px;
+            letter-spacing: 3px;
+            text-align: center;
+        }
+        
+        .quote {
+            font-style: italic;
+            font-size: 1.8em;
+            color: #ccc;
+            border-left: 5px solid #d87093;
+            padding-left: 20px;
+            white-space: normal; 
+        }
+
+        #final-signature-block {
+            text-align: center;
+            opacity: 0;
+            transition: opacity 3s ease-in-out;
+            margin-top: 50px;
+        }
+
+        #ali-signature {
+            display: block;
+            font-size: 2.2em;
+            color: #d87093; 
+            font-family: 'Brush Script MT', cursive; 
+            font-weight: bold;
+        }
+
+        /* Animation for the Blinking Cursor */
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: white; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="lock-screen">
+    <p id="lock-message">
+        *** ACCESS PROTOCOL INITIATED ***<br>
+        SECURED MESSAGE DETECTED. AUTHORIZED RECIPIENT: **KUCHU PUCHU**
+    </p>
+    <button id="unlock-button">Click Here to Enter in Ali's Heart</button>
+</div>
+
+<div class="container" id="message-container">
+    <h1 id="greeting">My dearest Kuchu Puchu,</h1>
+
+    <p class="message-block quote" id="quote">
+        "Love is not something you feel, it is something you do. It's an action, a commitment, a daily decision."
+    </p>
+
+    <p class="message-block" id="apology-part-1">
+        Please understand that this goes beyond a simple apology. I look at you, and I see the distance my mistake has created, and it’s a constant, heavy reminder of how foolish I was to risk the most valuable thing in my life. I carry the **weight of my error**, and I am truly sorry.
+    </p>
+
+    <p class="message-block" id="apology-part-2">
+        I want to be your peace, not your stress. My commitment to you is absolute, and I promise you that the hurt you felt will become the reason I am **unwavering** and better. I will dedicate myself to being the secure foundation you deserve.
+    </p>
+
+    <p class="message-block" id="love-part-1">
+        You are my home, my biggest motivation, and the only person who makes the chaos of the world make sense. My love for you isn't just a feeling; it is the **unbreakable core** of my existence. I will never stop fighting for you.
+    </p>
+
+    <p class="message-block" id="conclusion">
+        I am not asking you to forget, only to see the sincerity of my heart and the future I am desperate to build with you. I love you more than these words can ever say.
+    </p>
+    
+    <div id="final-signature-block">
+        <span id="ali-signature">— Your Ali</span>
+    </div>
+
+</div>
+
+<script>
+    const unlockButton = document.getElementById('unlock-button');
+    const lockScreen = document.getElementById('lock-screen');
+    const messageContainer = document.getElementById('message-container');
+    const messageBlocks = document.querySelectorAll('.message-block, h1:not(#greeting)'); 
+    const finalSignature = document.getElementById('final-signature-block');
+    
+    // Duration settings
+    const charsPerSecond = 18; 
+    const typingDelay = 1000 / charsPerSecond;
+
+    function typeMessage(element) {
+        return new Promise(resolve => {
+            const originalText = element.textContent;
+            element.textContent = ''; 
+            
+            const duration = originalText.length * typingDelay;
+            const steps = originalText.length; 
+
+            // Create a custom animation based on the text length
+            const style = document.createElement('style');
+            const animationName = `typing-${Date.now()}`;
+            
+            style.innerHTML = `
+                @keyframes ${animationName} {
+                    from { width: 0 }
+                    to { width: 100% }
+                }
+            `;
+            document.head.appendChild(style);
+
+            // Apply animation
+            element.style.animation = `${animationName} ${duration / 1000}s steps(${steps}, end), blink-caret .75s step-end infinite`;
+            element.style.width = '100%'; 
+            
+            // Restore text and styling after duration
+            setTimeout(() => {
+                element.style.animation = 'none';
+                element.style.borderRight = 'none'; 
+                element.textContent = originalText; 
+                style.remove(); 
+                resolve();
+            }, duration + 500); 
+        });
+    }
+
+    async function startCinematicSequence() {
+        messageContainer.classList.add('revealed');
+        let pauseDuration = 500; 
+
+        // Loop through each block and type it out sequentially
+        for (let i = 0; i < messageBlocks.length; i++) {
+            await new Promise(resolve => setTimeout(resolve, pauseDuration));
+            
+            await typeMessage(messageBlocks[i]);
+            
+            pauseDuration = 4000; 
+        }
+        
+        // Final signature fade in
+        setTimeout(() => {
+            finalSignature.style.opacity = '1';
+        }, 1500); 
+    }
+
+    // Event Listener for the button click
+    unlockButton.addEventListener('click', () => {
+        // Hide the lock screen with a slow, dramatic fade
+        lockScreen.style.opacity = '0';
+        
+        // Remove the lock screen after the fade transition completes (2 seconds)
+        setTimeout(() => {
+            lockScreen.style.display = 'none';
+            // Start the cinematic message reveal sequence
+            startCinematicSequence();
+        }, 2000);
+    });
+</script>
+
+</body>
+</html>
